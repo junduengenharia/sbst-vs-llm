@@ -1,0 +1,122 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.valelanche</groupId>
+  <artifactId>sbst-vs-llm-demo</artifactId>
+  <version>1.0.0</version>
+
+  <properties>
+    <!-- Java -->
+    <maven.compiler.release>17</maven.compiler.release>
+
+    <!-- Encoding -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!-- Testes -->
+    <junit.jupiter.version>5.10.2</junit.jupiter.version>
+
+    <!-- EvoSuite -->
+    <evosuite.maven.version>1.0.6</evosuite.maven.version>
+    <evosuite.memory.mb>2000</evosuite.memory.mb>
+  </properties>
+
+  <!-- IMPORTANTE: o plugin do EvoSuite NÃO fica no Maven Central -->
+  <pluginRepositories>
+    <pluginRepository>
+      <id>EvoSuite</id>
+      <name>EvoSuite Repository</name>
+      <url>https://www.evosuite.org/m2</url>
+    </pluginRepository>
+  </pluginRepositories>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.jupiter.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+
+      <!-- Surefire (JUnit 5) -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+        <configuration>
+          <useModulePath>false</useModulePath>
+        </configuration>
+      </plugin>
+
+      <!-- JaCoCo (Cobertura) -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.12</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- PIT (testes de mutação) -->
+      <plugin>
+        <groupId>org.pitest</groupId>
+        <artifactId>pitest-maven</artifactId>
+        <version>1.15.2</version>
+
+        <dependencies>
+          <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-junit5-plugin</artifactId>
+            <version>1.2.1</version>
+          </dependency>
+        </dependencies>
+
+        <configuration>
+          <targetClasses>
+            <param>com.valelanche.demo.*</param>
+          </targetClasses>
+          <targetTests>
+            <param>com.valelanche.demo.*</param>
+          </targetTests>
+          <outputFormats>
+            <param>HTML</param>
+          </outputFormats>
+          <timestampedReports>true</timestampedReports>
+        </configuration>
+      </plugin>
+
+      <!-- EvoSuite (SBST) -->
+      <plugin>
+        <groupId>org.evosuite.plugins</groupId>
+        <artifactId>evosuite-maven-plugin</artifactId>
+        <version>${evosuite.maven.version}</version>
+        <configuration>
+          <!-- foco em Branch Coverage (como teu enunciado pede) -->
+          <criterion>BRANCH</criterion>
+
+          <!-- memória -->
+          <memoryInMB>${evosuite.memory.mb}</memoryInMB>
+        </configuration>
+      </plugin>
+
+    </plugins>
+  </build>
+</project>
